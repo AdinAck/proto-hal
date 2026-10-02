@@ -5,7 +5,7 @@ use std::fmt;
 use derive_more::Display;
 use itertools::Itertools;
 
-use super::{Range, Set, Step, Value};
+use super::{Range, Set, Step, Value, set};
 use crate::{
     token::Ident,
     util::{Parsed, Spanned},
@@ -30,7 +30,7 @@ pub enum Entry<'src> {
     /// A nested [`List`].
     List(List<'src>),
     /// A [`Set`].
-    Set(Set<'src>),
+    Set(Set<set::Entry<'src>>),
 }
 
 /// A [list](List)'s last entry, `...`, continuing the entry before it, such as `... by 4` or `... in #foo`.
