@@ -1,0 +1,14 @@
+[package]
+name = "proto-hal-diagnostic"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+annotate-snippets = "0.12.18"
+derive_more = { workspace = true, features = ["deref", "deref_mut", "display", "into_iterator"] }
+indexmap = { workspace = true }
+source = { package = "proto-hal-source", path = "../source" }
+strsim = "0.11.1"
+
+[dev-dependencies]
+similar-asserts = "2.0.0"
