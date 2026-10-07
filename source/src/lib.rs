@@ -10,6 +10,7 @@ use std::{
 
 use derive_more::{Deref, DerefMut, Display};
 use elsa::FrozenVec;
+use serde::{Deserialize, Serialize};
 
 /// The loaded source files, each identified by its [`SourceId`].
 #[derive(Default)]
@@ -53,7 +54,7 @@ impl Index<SourceId> for Sources {
 pub type SourceId = usize;
 
 /// A byte range within a source file, carrying the [`SourceId`] of the file it points into.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct Span {
     /// The file the span points into.
     pub source: SourceId,
@@ -71,7 +72,9 @@ impl Span {
 }
 
 /// `T` paired with its originating span from the source text. Dereferences to the inner `T`, and displays as it.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Deref, DerefMut, Display)]
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, Hash, Deref, DerefMut, Display, Serialize, Deserialize,
+)]
 #[display("{inner}")]
 pub struct Spanned<T> {
     /// The value.
