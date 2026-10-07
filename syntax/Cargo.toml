@@ -9,7 +9,7 @@ derive_more = { workspace = true, features = ["deref", "display", "from", "from_
 diagnostic = { package = "proto-hal-diagnostic", path = "../diagnostic" }
 indenter = "0.3.4"
 indexmap = { workspace = true }
-itertools = "0.15.0"
+itertools = { workspace = true }
 source = { package = "proto-hal-source", path = "../source", features = ["chumsky"] }
 
 [dev-dependencies]
