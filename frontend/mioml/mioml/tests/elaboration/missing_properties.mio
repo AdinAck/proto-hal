@@ -1,0 +1,7 @@
+device foo {
+    peripheral bar {
+        register baz {
+            field qux
+        }
+    }
+}

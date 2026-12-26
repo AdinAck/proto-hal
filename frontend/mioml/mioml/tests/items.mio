@@ -1,0 +1,8 @@
+device foo wordsize 4 {
+    peripheral bar @ 0x4000_0000 {
+        register baz @ 0 {
+            read field bang @ 0
+            write field boom @ 1
+        }
+    }
+}

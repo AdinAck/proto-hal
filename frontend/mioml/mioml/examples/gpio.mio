@@ -1,0 +1,50 @@
+// one pin of a GPIO port, and the clock the port requires
+
+schema toggle {
+    variant Disabled ~ 0
+    variant Enabled ~ 1
+}
+
+device stm32g474 wordsize 4 {
+    /// Reset and clock control.
+    peripheral rcc @ 0x4002_1000 {
+        /// AHB2 peripheral clock enable register.
+        register ahb2enr @ 0x4c reset 0 {
+            /// Clock of GPIO port A.
+            store field gpioaen @ 0 assumes toggle
+        }
+    }
+
+    /// GPIO port A.
+    peripheral gpioa @ 0x4800_0000 requires rcc.ahb2enr.gpioaen.Enabled {
+        /// Port mode register.
+        register moder @ 0x00 reset 0xabff_ffff {
+            store field mode5 @ 11:10 {
+                variant Input ~ 0
+                variant Output ~ 1
+                variant Alternate ~ 2
+                variant Analog ~ 3
+            }
+        }
+
+        /// Port input data register.
+        register idr @ 0x10 {
+            read field id5 @ 5 requires moder.mode5.{Input, Output, Alternate} {
+                variant Low ~ 0
+                variant High ~ 1
+            }
+        }
+
+        /// Port bit set/reset register.
+        register bsrr @ 0x18 {
+            write field bs5 @ 5 requires moder.mode5.Output {
+                inert variant Unchanged ~ 0
+                variant Set ~ 1
+            }
+            write field br5 @ 21 requires moder.mode5.Output {
+                inert variant Unchanged ~ 0
+                variant Reset ~ 1
+            }
+        }
+    }
+}

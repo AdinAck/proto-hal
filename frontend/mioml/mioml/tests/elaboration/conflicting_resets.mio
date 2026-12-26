@@ -1,0 +1,8 @@
+device foo wordsize 4 {
+    peripheral bar @ 0 {
+        register baz @ 0 reset 0b10 {
+            store field bang @ 0 reset 0
+            store field boom @ 1 reset 0
+        }
+    }
+}

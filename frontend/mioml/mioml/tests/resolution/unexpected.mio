@@ -1,0 +1,10 @@
+device qux wordsize 4 {
+    peripheral qux @ 0 {
+        register qux @ 0 {
+            store field foo @ 0
+            store field bar @ 1 requires foo
+            store field baz @ 2 requires foo.{0..=1}
+            store field bang @ 3 requires foo.0 & foo.1
+        }
+    }
+}

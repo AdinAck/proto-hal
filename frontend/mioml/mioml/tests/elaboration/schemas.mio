@@ -1,0 +1,17 @@
+schema foo {
+    read variant A ~ 0
+    inert write variant B ~ 1
+}
+
+schema bar { variant C ~ 0 }
+
+device baz wordsize 4 {
+    peripheral bang @ 0 {
+        register boom @ 0 {
+            read write field boom @ 0 assumes foo
+            store field qux @ 1 {
+                variant D ~ 0
+            }
+        }
+    }
+}
