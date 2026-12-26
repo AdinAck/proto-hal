@@ -1,0 +1,17 @@
+[package]
+name = "mioml-cli"
+version = "0.1.0"
+edition = "2024"
+
+[[bin]]
+name = "mioml"
+path = "src/main.rs"
+# note: the documentation of the binary would collide with that of the `mioml` library
+doc = false
+
+[dependencies]
+anstream = "1.0.1"
+clap = { version = "4.6.10", features = ["derive"] }
+diagnostic = { package = "proto-hal-diagnostic", path = "../../../diagnostic" }
+mioml = { path = "../mioml" }
+source = { package = "proto-hal-source", path = "../../../source" }

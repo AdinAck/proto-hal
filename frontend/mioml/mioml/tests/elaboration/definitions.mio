@@ -1,0 +1,3 @@
+peripheral foo { register bar }
+
+device baz wordsize 4

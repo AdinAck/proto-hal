@@ -1,0 +1,15 @@
+schema foo { variant A }
+schema foo { variant A ~ 0 }
+schema bar { variant Enabled ~ 0 }
+
+device baz wordsize 4 {
+    peripheral bang @ 0 {
+        register boom @ 0 reset 1 {
+            store field a @ 0 assumes fooo
+            store field b @ 1 assumes foo reset A
+            store field c @ 2 assumes bar reset Enable
+            store field d @ 3 reset Enabled
+            store field e @ 4 reset 1
+        }
+    }
+}

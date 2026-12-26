@@ -1,0 +1,11 @@
+[package]
+name = "g474"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+codegen = { package = "g474-codegen", path = "codegen" }
+proto-hal = { path = "../../proto-hal" }
+
+[build-dependencies]
+mioml-rust = { path = "../../mioml-rust" }

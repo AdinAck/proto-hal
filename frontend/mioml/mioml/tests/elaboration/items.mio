@@ -1,0 +1,10 @@
+device foo wordsize 4 {
+    peripheral bar @ 0x4000_0000 {
+        leaky register baz @ 0x4 access {2, 4} {
+            /// first
+            /// second
+            read write field bang @ 3:1
+            store field boom @ 7
+        }
+    }
+}

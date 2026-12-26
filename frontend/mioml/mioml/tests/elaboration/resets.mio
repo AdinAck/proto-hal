@@ -1,0 +1,14 @@
+device foo wordsize 4 {
+    peripheral bar @ 0 {
+        register bar @ 0 reset 0b1_01_10 {
+            store field baz @ 1:0
+            volatile store field bang @ 3:2 reset A {
+                variant A ~ 1
+            }
+            read field boom @ 4
+        }
+        register qux @ 4 {
+            store field qux @ 3:0 reset 5
+        }
+    }
+}

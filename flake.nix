@@ -37,6 +37,10 @@
             packages = [
               rust
               pkgs.cargo-binutils
+              # note: `mioml` is built from the checkout as it runs, so it always reflects the current source
+              (pkgs.writeShellScriptBin "mioml" ''
+                CARGO_BUILD_WARNINGS=allow exec cargo run --quiet --package mioml-cli -- "$@"
+              '')
             ];
           };
         };

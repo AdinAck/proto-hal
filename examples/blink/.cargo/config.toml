@@ -1,0 +1,10 @@
+[target.thumbv7em-none-eabihf]
+runner = "probe-rs run"
+rustflags = ["-C", "link-arg=-Tlink.x", "-C", "link-arg=--nmagic"]
+
+[build]
+target = "thumbv7em-none-eabihf"
+
+# set the variable to `STM32G474RETx` to run on a NUCLEO-G474RE
+[env]
+PROBE_RS_CHIP = "STM32G431RBTx"

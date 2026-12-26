@@ -1,0 +1,14 @@
+[package]
+name = "g474-codegen"
+version = "0.1.0"
+edition = "2024"
+links = "g474"
+
+[dependencies]
+mioml-rust = { path = "../../../mioml-rust" }
+
+[build-dependencies]
+mioml-rust = { path = "../../../mioml-rust" }
+
+[lib]
+proc-macro = true

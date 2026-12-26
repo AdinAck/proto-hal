@@ -1,10 +1,9 @@
 [workspace]
-members = ["proto-hal", "build", "model", "model-old", "tests/g4", "tests/abstract/*", "macros", "model-macros", "source", "diagnostic", "frontend/mioml/syntax", "backend/rust"]
-exclude = ["debug-bin"]
+members = ["proto-hal", "model", "source", "diagnostic", "frontend/mioml/syntax", "frontend/mioml/mioml", "frontend/mioml/cli", "backend/rust", "mioml-rust", "examples/g474", "examples/g474/codegen"]
+exclude = ["build", "debug-bin", "examples/blink", "macros", "model-macros", "model-old", "tests"]
 resolver = "2"
 
 [workspace.dependencies]
-colored = "3.0.0"
 derive_more = { version = "2.0.1", features = ["as_ref", "deref", "deref_mut", "from"] }
 indexmap = "2.11.4"
 itertools = "0.15.0"
@@ -14,11 +13,3 @@ quote = "1.0.42"
 serde = { version = "1.0.228", features = ["derive"] }
 syn = { version = "2.0.106", features = ["full", "extra-traits"] }
 ters = "0.2.1"
-tiva = "0.3.0"
-
-# inject local crates for tests
-[patch."https://github.com/adinack/proto-hal"]
-proto-hal = { path = "proto-hal" }
-proto-hal-build = { path = "build" }
-proto-hal-macros = { path = "macros" }
-proto-hal-model-macros = { path = "model-macros" }

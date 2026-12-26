@@ -1,0 +1,10 @@
+import foo
+
+device bar wordsize 4 {
+    peripheral baz[a, b] refines baz @ [0, 0x100] access {1} {
+        group qux
+    }
+    interrupts {}
+}
+
+device bang wordsize 4

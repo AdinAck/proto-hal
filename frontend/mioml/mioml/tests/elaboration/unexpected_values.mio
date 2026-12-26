@@ -1,0 +1,9 @@
+device foo wordsize four {
+    peripheral bar @ 1:0 {
+        register baz @ 0 access {A} {
+            store field qux @ A
+            store field bang @ 0:1
+            store field boom @ 64
+        }
+    }
+}

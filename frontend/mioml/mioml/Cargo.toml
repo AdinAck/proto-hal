@@ -1,0 +1,14 @@
+[package]
+name = "mioml"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+diagnostic = { package = "proto-hal-diagnostic", path = "../../../diagnostic" }
+indexmap = { workspace = true }
+model = { package = "proto-hal-model", path = "../../../model" }
+source = { package = "proto-hal-source", path = "../../../source" }
+syntax = { package = "mioml-syntax", path = "../syntax" }
+
+[dev-dependencies]
+similar-asserts = "2.0.0"

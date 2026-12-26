@@ -1,0 +1,20 @@
+schema foo {
+    variant A ~ 0
+    variant B ~ 1
+}
+
+device bar wordsize 4 {
+    peripheral baz @ 0 {
+        register qux @ 0 {
+            store field bang @ 0 assumes foo {
+                variant A requires boom.A
+                variant C requires boom.A
+            }
+            store field boom @ 1 assumes foo {
+                variant A
+                variant A
+                inert variant B ~ 1
+            }
+        }
+    }
+}

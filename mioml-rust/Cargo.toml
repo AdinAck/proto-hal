@@ -1,0 +1,15 @@
+[package]
+name = "mioml-rust"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+diagnostic = { package = "proto-hal-diagnostic", path = "../diagnostic" }
+mioml = { path = "../frontend/mioml/mioml" }
+model = { package = "proto-hal-model", path = "../model" }
+prettyplease = "0.2.32"
+proc-macro2 = { workspace = true }
+quote = { workspace = true }
+rust = { package = "proto-hal-rust", path = "../backend/rust" }
+source = { package = "proto-hal-source", path = "../source" }
+syn = { workspace = true }
