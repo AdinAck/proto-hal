@@ -4,112 +4,50 @@
 //! Stasis is the foundational principle upon which proto-hal operates. The idea that
 //! types can portray hardware state, and transitioning *state* is represented as transmuting
 //! *type*.
+//!
+//! # Generated traits
+//!
+//! The types of resources and states are specific to a device, so the traits concerning them are defined by the
+//! interface of the device, within the module of each field. The traits have the same names and meanings in the modules
+//! of all fields:
+//! - `State` is implemented for the states of the field.
+//! - `Affordance` is implemented for resources that satisfy the affordance entitlements of the field, meaning software
+//!   may write to the field.
+//! - `Statewise` is implemented for resources that satisfy the statewise entitlements of the state the field inhabits,
+//!   or of all states of the field if the field is dynamic.
+//! - `HardwareAffordance` is implemented for resources where the field is dynamic, or hardware cannot write to the
+//!   field.
+//!
+//! The module of a field contains only the traits that apply to the field. For example, the module of a field without
+//! affordance entitlements does not define trait `Affordance`.
+//!
+//! Fields that assume the same schema share the types of their states, and trait `State`, so a function can be generic
+//! over the states of any of them.
+//!
+//! The entitlement traits are implemented for the resource of the implicated field, or for a tuple of resources if
+//! several fields are implicated. `Statewise` and `HardwareAffordance` also concern the state of the field itself, so
+//! its resource is included. The docs of each trait state the type of the resources, and the entitlements.
+//!
+//! Gates require these traits, so a function that is generic over the state of a field in a gate has them as bounds.
+//! For example, when writing to field `foo` requires `bar.{A, B}`, the following function accepts `bar` in either of
+//! those states:
+//!
+//! ```ignore
+//! fn enter_a<S>(foo: Foo<foo::B>, bar: &Bar<S>) -> Foo<foo::A>
+//! where
+//!     S: bar::State,
+//!     Bar<S>: foo::Affordance,
+//! {
+//!     write! {
+//!         baz::bang {
+//!             foo(foo) => A,
+//!             bar(&bar),
+//!         }
+//!     }
+//! }
+//! ```
 
 use core::marker::PhantomData;
-
-/// Implementors of this trait are type-states corresponding to some parent resource
-/// with a physical value.
-///
-/// # Safety
-/// Inherits from [`State`].
-///
-/// Implementing this trait is a contract that the implementor is a type-state of the
-/// parent and the assigned physical value is correct.
-/// If this is untrue, [stasis](TODO: link docs) is broken, which ultimately results
-/// in undefined behavior.
-pub unsafe trait Physical<Parent>: State<Parent> {
-    /// The physical value the state denotes.
-    const VALUE: u32;
-}
-
-/// Implementors of this trait are type-states corresponding to some parent resource.
-///
-/// # Safety
-/// Implementing this trait is a contract that the implementor is a type-state of the
-/// parent. If this is untrue, [stasis](TODO: link docs) is broken, which ultimately
-/// results in undefined behavior.
-pub unsafe trait State<Parent>: Conjure {}
-
-/// Implementors of this trait are type-stated resources with entitlement constraints.
-/// Many kinds of resources can be entitled in any of the following ways:
-///
-/// ## Statewise
-/// State inhabitancy can be dependent on other state(s) inhabitancy.
-///
-/// ### Example
-/// If a state of a field is entitled to a some set of other states in other fields, then
-/// transitioning *to* this state requires proof that the dependency states will be inhabited
-/// when the transition is complete.
-///
-/// ## Affordance
-/// The ability to and quality of interacting with a field can be dependent on state(s)
-/// inhabitancy.
-///
-/// ### Example
-/// If write access to a field is entitled to some set of other states in other fields, then
-/// *writing to* this field requires proof that the dependency states are inhabited.
-///
-/// ## Ontological
-/// The existance of a field or peripheral can be dependent on state(s) inhabitancy.
-///
-/// ### Example
-/// The interpretation of the bits in a register is not always fixed. In other words, the
-/// *fields* of a register can change. Some fields within the same register may be
-/// superpositioned if the fields themselves are entitled to complementary states.
-///
-/// # Safety
-/// Implementing this trait is a contract that the implementor is a resource in which said resource
-/// implementing this trait conforms to the device model.
-/// If this is untrue, [stasis](TODO: link docs) is broken, which ultimately results in
-/// undefined behavior.
-#[diagnostic::on_unimplemented(
-    message = "the entitlements of `{Self}` are not satisfied by `{Locus}` in `{Pat}`",
-    label = "not entitled to `{Locus}` in {Pat}",
-    // note = "learn more: <docs link>"
-)]
-pub unsafe trait Entitled<Pat: Pattern<Source = Self>, Locus> {}
-
-/// Implementors of this trait are entitlement patterns imposed by some `Source` on a
-/// particular `Axis`.
-///
-/// # Safety
-/// Implementors of this type must be entitlement patterns, otherwise spurious entitlement constraints can exist.
-pub unsafe trait Pattern {
-    type Source;
-    type Axis: Axis;
-}
-
-pub mod patterns {
-    use super::*;
-
-    /// The fundamental pattern which encapsulates entitlement spaces which are empty or possess any one pattern.
-    pub struct Fundamental<Source, A: Axis> {
-        _p: PhantomData<(Source, A)>,
-    }
-
-    unsafe impl<Source, A: Axis> Pattern for Fundamental<Source, A> {
-        type Source = Source;
-        type Axis = A;
-    }
-}
-
-/// Implementors of this trait are entitlement axes.
-///
-/// # Safety
-/// Implementors of this type must be entitlement axes, otherwise spurious entitlement constraints can exist.
-pub unsafe trait Axis {}
-
-pub mod axes {
-    use super::Axis;
-
-    pub struct Statewise;
-    pub struct Affordance;
-    pub struct Ontological;
-
-    unsafe impl Axis for Statewise {}
-    unsafe impl Axis for Affordance {}
-    unsafe impl Axis for Ontological {}
-}
 
 /// Implementors of this trait are type-stated resources. Since device resources have no size,
 /// they must be "conjured" when the type context requires them to be.
@@ -160,6 +98,7 @@ impl<Resource, Key> Conjure for Frozen<Resource, Key>
 where
     Resource: Conjure,
 {
+    #[inline]
     unsafe fn conjure() -> Self {
         Self {
             resource: unsafe { Conjure::conjure() },
@@ -171,9 +110,8 @@ where
 /// A marker type for a dynamic state.
 pub struct Dynamic;
 
-unsafe impl<Parent> State<Parent> for Dynamic {}
-
 impl Conjure for Dynamic {
+    #[inline]
     unsafe fn conjure() -> Self {
         Dynamic
     }
@@ -187,6 +125,7 @@ macro_rules! numerics {
             pub struct $name<const V: $ty>;
 
             impl<const V: $ty> Conjure for $name<V> {
+                #[inline]
                 unsafe fn conjure() -> Self {
                     $name
                 }
@@ -209,4 +148,6 @@ numerics! {
     Int16(i16),
     UInt32(u32),
     Int32(i32),
+    UInt64(u64),
+    Int64(i64),
 }
